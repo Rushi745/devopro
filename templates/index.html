@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Appointment Booking</title>
+</head>
+<body>
+    <h1>Appointment Booking System</h1>
+
+    <h2>Add Slot</h2>
+    <form action="/admin/add-slot" method="post">
+        <input type="text" name="time" placeholder="Enter time (e.g. 10:00 AM)" required>
+        <button type="submit">Add Slot</button>
+    </form>
+
+    <h2>Available Slots</h2>
+    <button onclick="loadSlots()">Refresh Slots</button>
+
+    <ul id="slots"></ul>
+
+    <script>
+        async function loadSlots() {
+            const res = await fetch('/slots');
+            const data = await res.json();
+
+            const list = document.getElementById('slots');
+            list.innerHTML = '';
+
+            data.forEach(slot => {
+                const li = document.createElement('li');
+                li.innerText = slot.time + (slot.is_booked ? " (Booked)" : "");
+
+                if (!slot.is_booked) {
+                    const btn = document.createElement('button');
+                    btn.innerText = "Book";
+                    btn.onclick = async () => {
+                        await fetch('/book/' + slot.id, { method: 'POST' });
+                        loadSlots();
+                    };
+                    li.appendChild(btn);
+                }
+
+                list.appendChild(li);
+            });
+        }
+    </script>
+</body>
+</html>
