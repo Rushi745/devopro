@@ -8,40 +8,107 @@
 
     <h2>Add Slot</h2>
     <form action="/admin/add-slot" method="post">
-        <input type="text" name="time" placeholder="Enter time (e.g. 10:00 AM)" required>
-        <button type="submit">Add Slot</button>
-    </form>
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Appointment Booking System</title>
 
-    <h2>Available Slots</h2>
-    <button onclick="loadSlots()">Refresh Slots</button>
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
 
-    <ul id="slots"></ul>
+<body>
 
-    <script>
-        async function loadSlots() {
-            const res = await fetch('/slots');
-            const data = await res.json();
+<header>
+    <h1>Appointment Booking System</h1>
+</header>
 
-            const list = document.getElementById('slots');
-            list.innerHTML = '';
+<div class="container">
 
-            data.forEach(slot => {
-                const li = document.createElement('li');
-                li.innerText = slot.time + (slot.is_booked ? " (Booked)" : "");
+    <div class="card">
+        <h2>Add Appointment Slot</h2>
 
-                if (!slot.is_booked) {
-                    const btn = document.createElement('button');
-                    btn.innerText = "Book";
-                    btn.onclick = async () => {
-                        await fetch('/book/' + slot.id, { method: 'POST' });
-                        loadSlots();
-                    };
-                    li.appendChild(btn);
-                }
+        <form action="/admin/add-slot" method="post">
 
-                list.appendChild(li);
-            });
+            <input
+                type="text"
+                name="time"
+                placeholder="Enter time (e.g. 10:00 AM)"
+                required>
+
+            <button type="submit">
+                Add Slot
+            </button>
+
+        </form>
+    </div>
+
+    <div class="card">
+
+        <h2>Available Slots</h2>
+
+        <button onclick="loadSlots()">
+            Refresh Slots
+        </button>
+
+        <div id="slots"></div>
+
+    </div>
+
+</div>
+
+<script>
+
+async function loadSlots() {
+
+    const res = await fetch('/slots');
+    const data = await res.json();
+
+    const slotsDiv = document.getElementById('slots');
+
+
+    data.forEach(slot => {
+
+        const div = document.createElement('div');
+
+        div.className = 'slot';
+
+        let status = slot.is_booked
+            ? '<span class="booked">Booked</span>'
+            : '<span class="available">Available</span>';
+
+        div.innerHTML = `
+            <div>
+                <strong>${slot.time}</strong><br>
+                ${status}
+            </div>
+        `;
+
+        if (!slot.is_booked) {
+
+            const btn = document.createElement('button');
+
+            btn.innerText = 'Book';
+
+            btn.onclick = async () => {
+
+                await fetch('/book/' + slot.id, {
+                    method: 'POST'
+                });
+
+                loadSlots();
+            };
+
+            div.appendChild(btn);
         }
-    </script>
+
+        slotsDiv.appendChild(div);
+    });
+}
+
+loadSlots();
+
+</script>
+
 </body>
 </html>
